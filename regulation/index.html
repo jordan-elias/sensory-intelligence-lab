@@ -96,7 +96,6 @@
     <div class="sg">
       <p class="sgh">Current state</p>
       <div class="sbs">
-        <button class="sb" data-g="cur" data-s="overwhelmed" onclick="pick('cur','overwhelmed',this)">Overwhelmed<span class="sd">Too much input, flooded, can't process</span></button>
         <button class="sb" data-g="cur" data-s="anxious"     onclick="pick('cur','anxious',this)">Anxious<span class="sd">Unsettled, racing thoughts, physical tension</span></button>
         <button class="sb" data-g="cur" data-s="tired"       onclick="pick('cur','tired',this)">Tired<span class="sd">Low energy, heavy, withdrawn</span></button>
         <button class="sb" data-g="cur" data-s="angry"       onclick="pick('cur','angry',this)">Angry<span class="sd">Tense, hot, sharp edges, wants to push back</span></button>
@@ -161,8 +160,10 @@
 
 <script type="module">
 'use strict';
-import { melodyEvents, blendColor, echoAt } from '/assets/js/regulation/character.js';
-import { CUES, cuesAt, windows, tonicAt, pulseBeats, pulseHits, beatHz } from '/assets/js/regulation/cues.js';
+import { compose } from '/assets/js/regulation/compose.js';
+import { playNote } from '/assets/js/regulation/instruments.js';
+import { MOODS, hz, TONIC_HZ } from '/assets/js/regulation/moods.js';
+import { CUES, cuesAt, windows, pulseBeats, pulseHits, beatHz, win, WINDOWS } from '/assets/js/regulation/cues.js';
 
 // ─────────────────────────────────────────────────────────
 // HEADER BEHAVIOUR
@@ -217,7 +218,6 @@ function brownian(rng, n, range) {
 // COMPLEXITY MATRIX
 // ─────────────────────────────────────────────────────────
 const CX = {
-  overwhelmed: { rh:.85, ha:.80, sp:.78, pr:.82 },
   anxious:     { rh:.78, ha:.72, sp:.65, pr:.75 },
   tired:       { rh:.05, ha:.15, sp:.12, pr:.08 },
   angry:       { rh:.90, ha:.88, sp:.90, pr:.35 },
@@ -268,7 +268,6 @@ function arcFromCX(curState, tgtState) {
 // TIMBRE
 // ─────────────────────────────────────────────────────────
 const TIMBRE = {
-  overwhelmed: { osc:5, fund:82.4,  pb:[1,.45,.25], filterChar:'dark-gritty' },
   anxious:     { osc:4, fund:110,   pb:[1,.35,.20], filterChar:'mid-tension' },
   tired:       { osc:3, fund:82.4,  pb:[1,.15,.06], filterChar:'dark-soft'   },
   angry:       { osc:5, fund:73.4,  pb:[1,.5,.3],   filterChar:'bright-gritty'},
@@ -297,10 +296,6 @@ function ratioCluster(ha) {
 // PHASE LABELS
 // ─────────────────────────────────────────────────────────
 const PHASE_LABELS = {
-  'overwhelmed→calm':      ['Dispersing','Softening','Settling'],
-  'overwhelmed→alert':     ['Releasing','Clarifying','Arriving'],
-  'overwhelmed→grounded':  ['Dissolving','Descending','Rooting'],
-  'overwhelmed→energized': ['Releasing','Organising','Activating'],
   'anxious→calm':          ['Unwinding','Quieting','Resting'],
   'anxious→alert':         ['Steadying','Clarifying','Focusing'],
   'anxious→grounded':      ['Slowing','Sinking','Anchoring'],
@@ -323,10 +318,6 @@ const PHASE_LABELS = {
 // MANTRAS
 // ─────────────────────────────────────────────────────────
 const MANTRAS = {
-  'overwhelmed→calm':      { t:'Let each sound arrive without being invited. Nothing needs to be processed — only received.', a:'After Pauline Oliveros, Deep Listening' },
-  'overwhelmed→alert':     { t:'The chaos is already organizing itself. Your only task is to notice where clarity is beginning.', a:'After Brian Eno, Oblique Strategies' },
-  'overwhelmed→grounded':  { t:'Walk so silently that the soles of your feet become ears. The ground is already holding you.', a:'After Pauline Oliveros, Sonic Meditations V' },
-  'overwhelmed→energized': { t:'Repetition is a form of change. The flood becomes a current; the current becomes direction.', a:'After Brian Eno, Oblique Strategies' },
   'anxious→calm':          { t:'Sound your breath as if it were the beginning of a word you do not yet know.', a:'After Pauline Oliveros, Sonic Meditations' },
   'anxious→alert':         { t:'Discontinuity is the texture of experience. Let what is scattered become distinct.', a:'After Salomé Voegelin, Listening to Noise and Silence' },
   'anxious→grounded':      { t:'Honor the error as a hidden intention. Even this feeling is pointing somewhere.', a:'After Brian Eno & Peter Schmidt, Oblique Strategies' },
@@ -335,7 +326,7 @@ const MANTRAS = {
   'tired→alert':           { t:'Include your listening in the sound. Something is already waking — allow it to be slow.', a:'After Pauline Oliveros, Deep Listening' },
   'tired→grounded':        { t:'The lowest sound is still a sound. Weight and stillness are not the same as absence.', a:'After Salomé Voegelin, Listening to Noise and Silence' },
   'tired→energized':       { t:'Breathe more deeply. What is slow can choose its own moment to become movement.', a:'After Brian Eno & Peter Schmidt, Oblique Strategies' },
-  'angry→calm': { t:'Start by meeting the anger as it is. Nothing here asks you to push it away; the sound will slow down at its own pace.', a:'After the iso principle: the music meets the mood first' },
+  'angry→calm': { t:'Anger is a gift, challenging us to connect to the unmet needs that have triggered this reaction.', a:'Marshall Rosenberg, The Surprising Purpose of Anger' },
   'angry→alert': { t:'Anger carries a great deal of energy. Listen for where it can become clear rather than loud.', a:'After the iso principle: the music meets the mood first' },
   'angry→grounded': { t:'Let the heat move down into weight. The lowest sound can hold a lot without needing to move.', a:'After the iso principle: the music meets the mood first' },
   'angry→energized': { t:'The force is already here. Hear it open out from tight and sharp to wide and moving.', a:'After the iso principle: the music meets the mood first' },
@@ -388,24 +379,23 @@ function buildGraph(ctx, curState, tgtState, rng) {
     }
   }
 
-  const rStart = ratioCluster(arc.dissonanceStart);
-  const rEnd   = ratioCluster(arc.dissonanceEnd);
-
-  const fundS = curT.fund, fundE = tgtT.fund;
+  // The score of the journey: chords, melody, bell voice and process layers (compose.js). The drone's voices ARE the chord:
+  // each one glides to its nearest note in the next chord, so the harmony moves by the smallest steps.
+  const score = compose(rng, curState, tgtState, DUR, { fadeIn: FI, fadeOut: FO });
+  const chords = score.chords, NCV = chords[0].voicing.length;
+  const setChordFreq = (param, v, mul, extra) => {
+    let prevF = null;
+    chords.forEach((c, i) => {
+      const f = hz(c.voicing[v % NCV] + 12 * Math.floor(v / NCV)) * mul + (extra ? extra(c.t + c.glide) : 0), t = now + c.t;
+      if (i === 0) param.setValueAtTime(f, t); else { param.setValueAtTime(prevF, t); param.linearRampToValueAtTime(f, t + c.glide); }
+      prevF = f;
+    });
+  };
   const pbS = curT.pb, pbE = tgtT.pb;
 
   for (let v = 0; v < Math.max(curT.osc, tgtT.osc); v++) {
-    const rS = rStart[v % rStart.length];
-    const rE = rEnd[v % rEnd.length];
-    const fS = fundS * rS[0] / rS[1];
-    const fE = fundE * rE[0] / rE[1];
-
     const vActiveStart = v < curT.osc;
     const vActiveEnd   = v < tgtT.osc;
-
-    const cDriftHz = fS * (Math.pow(2, arc.driftStart/1200) - 1);
-    const eDriftHz = fE * (Math.pow(2, arc.driftEnd/1200) - 1);
-    const drift = brownian(rng, STEPS+1, Math.max(cDriftHz, 0.01));
 
     const PARTIALS = [
       { h:1, pbi:0 },
@@ -431,6 +421,8 @@ function buildGraph(ctx, curState, tgtState, rng) {
       let twin = null;
       if (p.h === 1) { twin = ctx.createOscillator(); const tg = ctx.createGain(); tg.gain.value = 0.7; twin.type = 'sine'; twin.connect(tg); tg.connect(filt); twin.start(now); twin.stop(now+DUR+.1); }
       filt.type = 'lowpass';
+      setChordFreq(osc.frequency, v, p.h, 0);
+      if (twin) setChordFreq(twin.frequency, v, p.h, tt => beatHz(lerp(CUES[curState].rough, CUES[tgtState].rough, win(tt / DUR, WINDOWS.tex[0], WINDOWS.tex[1]))) * (1 + v * 0.17));
       shelf.type = 'lowshelf';
       shelf.frequency.value = 200;
 
@@ -470,17 +462,6 @@ function buildGraph(ctx, curState, tgtState, rng) {
         const W    = windows(tn), ct = W.harm, cd = W.dyn, cx = W.tex, cs = W.space;
         const t    = now + tn*DUR;
 
-        const fund = tonicAt(curState, tgtState, tn);
-        const rNum = lerp(rS[0], rE[0], ct), rDen = lerp(rS[1], rE[1], ct);
-        const baseF = fund * rNum/rDen * p.h;
-        const dHz   = drift[i] * lerp(1, clamp(arc.driftEnd/arc.driftStart, 0, 2), cx);
-        const freq  = baseF + dHz;
-        if (i===0) osc.frequency.setValueAtTime(freq, t);
-        else       osc.frequency.linearRampToValueAtTime(freq, t);
-        if (twin) {
-          const bh = beatHz(lerp(CUES[curState].rough, CUES[tgtState].rough, cx)) * (1 + v*0.17);
-          if (i===0) twin.frequency.setValueAtTime(freq + bh, t); else twin.frequency.linearRampToValueAtTime(freq + bh, t);
-        }
 
         const fc = lerp(arc.filterStart, arc.filterEnd, cd);
         const fq = lerp(arc.filterQStart, arc.filterQEnd, cd);
@@ -514,9 +495,7 @@ function buildGraph(ctx, curState, tgtState, rng) {
     const subG= ctx.createGain();
     sub.connect(subF); subF.connect(subG); subG.connect(master);
     sub.type='sine';
-    sub.frequency.setValueAtTime(fundS * 0.5, now);
-    sub.frequency.setValueAtTime(fundS * 0.5, now + DUR*0.5);
-    sub.frequency.linearRampToValueAtTime(fundE * 0.5, now + DUR*0.92);
+    setChordFreq(sub.frequency, 0, 0.5, 0);
     subF.type='lowpass'; subF.frequency.value=160; subF.Q.value=0.5;
     subG.gain.setValueAtTime(arc.subStart*norm, now);
     subG.gain.setValueAtTime(arc.subStart*norm, now + DUR*0.12);
@@ -565,20 +544,37 @@ function buildGraph(ctx, curState, tgtState, rng) {
     nSrc.start(now); nSrc.stop(now+DUR+.1);
   }
 
-  buildPulse(ctx, mkRng((rng() * 4294967296) >>> 0), master, now, DUR, norm, curState, tgtState);
-  buildVoice(ctx, master, mkRng((rng() * 4294967296) >>> 0), now, norm, curState, tgtState);
+  buildPulse(ctx, mkRng((rng() * 4294967296) >>> 0), master, now, DUR, norm, curState, tgtState, score.beats);
+  buildMusic(ctx, master, now, norm, curState, tgtState, score);
 
   return master;
 }
 
-// A melodic voice above the drone. Its scale, register, speed, note length, tone colour and echo move from the character of the
-// current state to that of the target (see character.js), so each state sounds like itself and the journey is audible.
-function buildVoice(ctx, master, rng, now, norm, curState, tgtState) {
-  const ev = melodyEvents(rng, curState, tgtState, DUR, { fadeIn: FI, fadeOut: FO });
-  if (!ev.length) return;
+// Notes are created just before they sound, not all at once: thousands of idle nodes slow both the offline render and live playback.
+// Offline, the render is paused every 8 s to create the next 8 s of notes; live, a timer keeps about 12 s scheduled ahead.
+const JIT = new WeakMap();
+function jitSchedule(ctx, items, fn) {
+  const W = 8; let i = 0;
+  const upTo = t => { while (i < items.length && items[i].t < t) fn(items[i++]); };
+  upTo(W);
+  let J = JIT.get(ctx);
+  if (!J) {
+    J = { jobs: [] }; JIT.set(ctx, J);
+    const run = t => J.jobs.forEach(f => f(t));
+    if (typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext) {
+      for (let k = 1; k * W < DUR - 1; k++) ctx.suspend(k * W).then(() => { run((k + 1) * W); ctx.resume(); });
+    } else {
+      const t0 = ctx.currentTime, id = setInterval(() => { if (ctx.state === 'closed') { clearInterval(id); return; } run(ctx.currentTime - t0 + 1.5 * W); }, 700);
+    }
+  }
+  J.jobs.push(upTo);
+}
+
+// The music above the drone: melody, bell voice, ostinato and clouds, all from the score (compose.js), each note played by the instrument of
+// its mood. Tremolo and distortion on this bus follow the cue table, and the echo follows the moods' echo levels.
+function buildMusic(ctx, master, now, norm, curState, tgtState, score) {
   const bus = ctx.createGain(); bus.gain.value = 0.88; bus.connect(master);
   const dry = ctx.createGain(); dry.connect(bus);
-  // tremolo on the voice (depth and speed from the cue table) and a parallel distorted path for the harsher states
   const tl = ctx.createOscillator(), tlg = ctx.createGain(); tl.type = 'sine'; tlg.gain.value = 0; tl.connect(tlg); tlg.connect(bus.gain); tl.start(now); tl.stop(now + DUR + .1);
   const shaper = ctx.createWaveShaper(), pre = ctx.createGain(), post = ctx.createGain(); pre.gain.value = 9; post.gain.value = 0;
   { const n = 1024, cv = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; cv[i] = Math.tanh(3 * x); } shaper.curve = cv; }
@@ -592,27 +588,18 @@ function buildVoice(ctx, master, rng, now, norm, curState, tgtState) {
   d1.delayTime.value = 0.31; d2.delayTime.value = 0.47; fb.gain.value = 0.52; tone.type = 'lowpass'; tone.frequency.value = 2600; pL.pan.value = -0.6; pR.pan.value = 0.6;
   send.connect(d1); d1.connect(tone); tone.connect(fb); fb.connect(d1);
   tone.connect(pL); pL.connect(wet); tone.connect(d2); d2.connect(pR); pR.connect(wet); wet.connect(master);
-  for (let i = 0; i <= 40; i++) { const t = now + (i / 40) * DUR, g = echoAt(curState, tgtState, i / 40) * 1.1; if (i === 0) wet.gain.setValueAtTime(g, t); else wet.gain.linearRampToValueAtTime(g, t); }
-  const waves = new Map();
-  const waveAt = p => {
-    const k = Math.round(p * 8); if (!waves.has(k)) { const h = blendColor(curState, tgtState, k / 8); waves.set(k, ctx.createPeriodicWave(new Float32Array(h.length), Float32Array.from(h))); } return waves.get(k);
-  };
-  for (const e of ev) {
-    const t0 = now + e.t, osc = ctx.createOscillator(), g = ctx.createGain(), pan = ctx.createStereoPanner();
-    osc.setPeriodicWave(waveAt(windows(c01(e.t / DUR)).dyn)); osc.frequency.value = e.freq; pan.pan.value = e.pan;
-    osc.connect(g); g.connect(pan); pan.connect(dry); pan.connect(send); pan.connect(pre);
-    const a = e.amp * norm;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(a, t0 + Math.max(0.003, e.att)); g.gain.linearRampToValueAtTime(0, t0 + e.dur);
-    osc.start(t0); osc.stop(t0 + e.dur + 0.05);
-  }
+  const A = MOODS[curState], B = MOODS[tgtState];
+  for (let i = 0; i <= 40; i++) { const t = now + (i / 40) * DUR, g = lerp(A.echo, B.echo, win(i / 40, WINDOWS.space[0], WINDOWS.space[1])) * 1.1; if (i === 0) wet.gain.setValueAtTime(g, t); else wet.gain.linearRampToValueAtTime(g, t); }
+  const outs = { dry, send, drive: pre };
+  jitSchedule(ctx, score.notes, e => playNote(ctx, outs, { ...e, t: now + e.t, amp: e.amp * norm }));
 }
 
 // A soft pulse the other layers lean on loosely: thumps on a drifting beat and lighter ticks between beats, from the cue table.
 // The pulse slows or quickens with the tempo of the journey, and its hits sit a little off the grid.
-function buildPulse(ctx, rng, master, startAt, dur, norm, curState, tgtState) {
-  const hits = pulseHits(rng, curState, tgtState, dur, pulseBeats(rng, curState, tgtState, dur, { start: FI, end: FO }));
-  for (const h of hits) {
-    const pt = startAt + h.t, f = tonicAt(curState, tgtState, h.p), c = cuesAt(curState, tgtState, h.p);
+function buildPulse(ctx, rng, master, startAt, dur, norm, curState, tgtState, beats) {
+  const hits = pulseHits(rng, curState, tgtState, dur, beats);
+  jitSchedule(ctx, hits, h => {
+    const pt = startAt + h.t, f = TONIC_HZ, c = cuesAt(curState, tgtState, h.p);
     const o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(master); o.type = 'sine';
     if (h.kind === 'thump') {
       const base = f * (f < 60 ? 2 : 1), amp = 0.05 * norm * h.amp, len = 0.16 + (1 - c.drive) * 0.12;
@@ -625,7 +612,7 @@ function buildPulse(ctx, rng, master, startAt, dur, norm, curState, tgtState) {
       g.gain.setValueAtTime(0, pt); g.gain.linearRampToValueAtTime(amp, pt + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, pt + len);
       o.start(pt); o.stop(pt + len + 0.03);
     }
-  }
+  });
 }
 
 // ─────────────────────────────────────────────────────────
@@ -651,7 +638,7 @@ function getElapsed() {
 // ─────────────────────────────────────────────────────────
 // LABELS & DISPLAY
 // ─────────────────────────────────────────────────────────
-const LABELS = { overwhelmed:'Overwhelmed',anxious:'Anxious',tired:'Tired',angry:'Angry',overstim:'Overstimulated',calm:'Calm',alert:'Alert',grounded:'Grounded',energized:'Energized' };
+const LABELS = { anxious:'Anxious',tired:'Tired',angry:'Angry',overstim:'Overstimulated',calm:'Calm',alert:'Alert',grounded:'Grounded',energized:'Energized' };
 
 function phaseName(elapsed) {
   const labels = PHASE_LABELS[S.key] || ['Orientation','Transition','Arrival'];

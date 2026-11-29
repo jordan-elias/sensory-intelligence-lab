@@ -20,16 +20,12 @@ export const win = (p, a, b) => smooth((p - a) / (b - a));
 export const WINDOWS = { tempo: [0.04, 0.6], dyn: [0.12, 0.7], tex: [0.25, 0.8], space: [0.2, 0.85], harm: [0.5, 0.92] };
 export const windows = p => { const o = {}; for (const k in WINDOWS) o[k] = win(p, WINDOWS[k][0], WINDOWS[k][1]); return o; };
 
-/** Tonic (Hz) of each state's drone. */
-export const TONIC = { overwhelmed: 82.4, anxious: 110, tired: 82.4, angry: 73.4, overstim: 65.4, calm: 82.4, alert: 110, grounded: 55, energized: 110 };
-
 /**
  * Pulse and feel. lvl: overall level, set from measured renders so that calm, tired and grounded are clearly softer than angry or anxious (about 0.25 against 1.0). bpm: the pulse; jit: how far notes wander from it (fraction of a beat); sync: chance a note lands off the beat;
  * rest: chance a whole bar is silent; rough: 0-1 beating between near-identical drone pitches; trem: depth 0-1 and tremHz of tremolo on the voice;
  * drive: 0-1 distortion on the voice; pulse: level of the pulse layer; accent: how much the off-beat notes are pushed.
  */
 export const CUES = {
-  overwhelmed: { lvl: 0.86, bpm: 118, jit: 0.32, sync: 0.5, rest: 0.08, rough: 0.75, trem: 0.25, tremHz: 5.5, drive: 0.45, pulse: 0.8, accent: 0.2 },
   anxious: { lvl: 0.67, bpm: 104, jit: 0.24, sync: 0.45, rest: 0.22, rough: 0.55, trem: 0.45, tremHz: 6.5, drive: 0.1, pulse: 0.7, accent: 0.35 },
   tired: { lvl: 0.24, bpm: 54, jit: 0.2, sync: 0.15, rest: 0.2, rough: 0.1, trem: 0, tremHz: 0.3, drive: 0, pulse: 0.35, accent: 0 },
   angry: { lvl: 1.0, bpm: 132, jit: 0.08, sync: 0.55, rest: 0, rough: 0.9, trem: 0, tremHz: 0.3, drive: 0.9, pulse: 1.3, accent: 0.6 },
@@ -40,19 +36,6 @@ export const CUES = {
   energized: { lvl: 0.83, bpm: 118, jit: 0.08, sync: 0.4, rest: 0, rough: 0.3, trem: 0, tremHz: 0.3, drive: 0.3, pulse: 1.0, accent: 0.3 },
 };
 export const STATES = Object.keys(CUES);
-
-/** Scale of each state as semitones above its tonic. */
-export const SCALE = {
-  overwhelmed: [0, 1, 3, 6, 7, 10],
-  anxious: [0, 1, 3, 5, 6, 8, 10],
-  tired: [0, 3, 5, 7, 10],
-  angry: [0, 1, 3, 5, 7, 8, 10],           // phrygian: dark, with a hard step above the tonic
-  overstim: [0, 2, 4, 6, 8, 10],
-  calm: [0, 2, 4, 7, 9],
-  alert: [0, 2, 4, 6, 7, 9, 11],
-  grounded: [0, 7, 12],
-  energized: [0, 2, 4, 7, 9, 10],
-};
 
 /** The cues at a point in the journey (progress 0-1). */
 export function cuesAt(cur, tgt, p) {
@@ -65,20 +48,6 @@ export function cuesAt(cur, tgt, p) {
   return o;
 }
 
-/** The tonic at a point in the journey. It only moves in the harmony window, and then as one slow glide the voice follows, so notes never leave the drone's key. */
-export const tonicAt = (cur, tgt, p) => lerp(TONIC[cur], TONIC[tgt], win(p, WINDOWS.harm[0], WINDOWS.harm[1]));
-
-/** Strength (0-1.5) of each of the 12 pitch classes in a state: the tonic and fifth lead. */
-export function pitchWeights(state) {
-  const w = new Array(12).fill(0);
-  for (const s of SCALE[state]) { const pc = s % 12; w[pc] = pc === 0 ? 1.5 : pc === 7 ? 1.2 : 1; }
-  return w;
-}
-/** The pitch set in use at a point in the journey: shared notes stay, notes of the old state fade out and notes of the new one fade in. */
-export function weightsAt(cur, tgt, p) {
-  const a = pitchWeights(cur), b = pitchWeights(tgt), m = win(p, WINDOWS.harm[0], WINDOWS.harm[1]);
-  return a.map((v, i) => lerp(v, b[i], m));
-}
 
 /** The beats of the pulse: the tempo glides between the two states and the beat itself drifts a little, so it is felt, not clocked. */
 export function pulseBeats(rng, cur, tgt, dur = 300, { start = 2, end = 10 } = {}) {

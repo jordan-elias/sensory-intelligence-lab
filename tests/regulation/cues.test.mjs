@@ -1,10 +1,10 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { CUES, STATES, SCALE, TONIC, WINDOWS, windows, cuesAt, tonicAt, weightsAt, pulseBeats, pulseHits, beatHz } from '../../assets/js/regulation/cues.js';
+import { CUES, STATES, WINDOWS, windows, cuesAt, pulseBeats, pulseHits, beatHz } from '../../assets/js/regulation/cues.js';
 function mk(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = (t + Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-test('nine states, angry in place of unfocused, each with every cue', () => {
-  assert.equal(STATES.length, 9); assert.ok(STATES.includes('angry') && !STATES.includes('unfocused'));
-  for (const s of STATES) { assert.ok(SCALE[s] && TONIC[s]); for (const k of ['bpm', 'jit', 'sync', 'rest', 'rough', 'trem', 'drive', 'pulse']) assert.ok(Number.isFinite(CUES[s][k]), s + k); }
+test('eight moods, angry in place of unfocused, overwhelmed dropped, each with every cue', () => {
+  assert.equal(STATES.length, 8); assert.ok(!STATES.includes('overwhelmed')); assert.ok(STATES.includes('angry') && !STATES.includes('unfocused'));
+  for (const s of STATES) { for (const k of ['bpm', 'jit', 'sync', 'rest', 'rough', 'trem', 'drive', 'pulse']) assert.ok(Number.isFinite(CUES[s][k]), s + k); }
 });
 test('the states differ the way the research table says', () => {
   assert.ok(CUES.calm.bpm < CUES.anxious.bpm && CUES.anxious.bpm < CUES.angry.bpm);
@@ -21,15 +21,9 @@ test('cues move one group at a time: the tempo is well on its way before the pit
   const w = windows(0.45); assert.ok(w.tempo > 0.6 && w.harm === 0);
   assert.ok(WINDOWS.harm[0] > WINDOWS.tempo[0] && WINDOWS.harm[1] > WINDOWS.tex[1]);
 });
-test('tempo, roughness and the tonic change smoothly, without jumps', () => {
-  let prev = cuesAt('angry', 'calm', 0), prevT = tonicAt('angry', 'calm', 0);
-  for (let i = 1; i <= 300; i++) { const c = cuesAt('angry', 'calm', i / 300), t = tonicAt('angry', 'calm', i / 300); assert.ok(Math.abs(c.bpm - prev.bpm) < 2.5, 'bpm'); assert.ok(Math.abs(c.rough - prev.rough) < 0.03, 'rough'); assert.ok(Math.abs(t - prevT) < 0.8, 'tonic'); prev = c; prevT = t; }
-});
-test('the pitch set passes through shared notes: the tonic and anything both states have never drop out', () => {
-  for (const [a, b] of [['angry', 'calm'], ['anxious', 'grounded'], ['overwhelmed', 'alert']]) {
-    const shared = [...Array(12).keys()].filter(i => SCALE[a].map(x => x % 12).includes(i) && SCALE[b].map(x => x % 12).includes(i));
-    for (let p = 0; p <= 1; p += 0.05) { const w = weightsAt(a, b, p); for (const i of shared) assert.ok(w[i] > 0.9, `${a}->${b} ${i} @${p}`); }
-  }
+test('tempo and roughness change smoothly, without jumps', () => {
+  let prev = cuesAt('angry', 'calm', 0);
+  for (let i = 1; i <= 300; i++) { const c = cuesAt('angry', 'calm', i / 300); assert.ok(Math.abs(c.bpm - prev.bpm) < 2.5, 'bpm'); assert.ok(Math.abs(c.rough - prev.rough) < 0.03, 'rough'); prev = c; }
 });
 test('the pulse follows the tempo glide, drifts a little and is never a clock', () => {
   const b = pulseBeats(mk(4), 'angry', 'calm'), iv = b.slice(1).map((t, i) => t - b[i]);
