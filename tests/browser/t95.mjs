@@ -23,12 +23,13 @@ const analyse=(cur,tgt,seed)=>p.evaluate(async(cur,tgt,seed)=>{
 },cur,tgt,seed);
 const show=(n,r)=>console.log(n.padEnd(20)+' peak '+r.peak.toFixed(2)+' | rms '+r.segs.map(s=>(s.rms*1000|0)).join(' ')+' | centroid '+r.segs.map(s=>s.cen|0).join(' ')+' | onsets/s '+r.segs.map(s=>s.on.toFixed(1)).join(' '));
 const R={};
-for(const [c,t] of [['angry','calm'],['calm','calm'],['angry','angry'],['tired','alert']]){ R[c+'>'+t]=await analyse(c,t,12345); show(c+'→'+t,R[c+'>'+t]); }
+for(const [c,t] of [['angry','calm'],['calm','calm'],['angry','angry'],['anxious','anxious'],['tired','alert']]){ R[c+'>'+t]=await analyse(c,t,12345); show(c+'→'+t,R[c+'>'+t]); }
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, first=(r,k)=>mean(r.segs.slice(0,2).map(s=>s[k])), last=(r,k)=>mean(r.segs.slice(8,10).map(s=>s[k]));
 const A=R['angry>calm'];
 ok(Object.values(R).every(r=>!r.nan),'no NaN anywhere in any render');
 ok(Object.values(R).every(r=>r.peak<0.95),'no render comes near clipping (max '+Math.max(...Object.values(R).map(r=>r.peak)).toFixed(2)+')');
 ok(first(R['angry>angry'],'cen')>1.5*first(R['calm>calm'],'cen'),'angry is brighter than calm ('+(first(R['angry>angry'],'cen')|0)+' vs '+(first(R['calm>calm'],'cen')|0)+' Hz centroid)');
+ok(first(R['anxious>anxious'],'on')>first(R['calm>calm'],'on'),'anxious is busier than calm');
 ok(first(R['angry>angry'],'on')>2*first(R['calm>calm'],'on'),'angry has many more onsets than calm ('+first(R['angry>angry'],'on').toFixed(1)+' vs '+first(R['calm>calm'],'on').toFixed(1)+' a second)');
 
 ok(last(A,'cen')<0.7*first(A,'cen'),'angry→calm gets darker ('+(first(A,'cen')|0)+' → '+(last(A,'cen')|0)+' Hz)');
