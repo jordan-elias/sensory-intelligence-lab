@@ -2,6 +2,13 @@
 
 Everything I could do without your phone, your keys or the Play Console is in the repository (branch `app-66-android-prep`). The cloud workspace I work in has no Android SDK and cannot reach Google's servers, so **nothing here has been built into an APK or tried on a phone yet.** Expect the first build to need small fixes.
 
+## 0. Quick test build for phones (no Android Studio needed)
+- [ ] After this is merged: GitHub > Actions > "Android test APK" > Run workflow. About 10 minutes later the run page has an artifact "sil-test-apk" (a zip holding `sil-test-N.apk`).
+- [ ] Download it, unzip, and send the `.apk` to testers (message, email, shared drive). On Android they open it and allow "Install unknown apps" once.
+- [ ] It is signed with a throw-away debug key, so it is for testing only: not for Google Play, and a later release build must be installed after removing it. Your upload key is not involved.
+- [ ] Artifacts need a GitHub login and expire after 30 days. For a public link, put the file somewhere you choose to share it from.
+- [ ] The build has not been run yet (this workspace cannot reach Google's build servers); if the first run fails, paste the first red lines.
+
 ## 1. On your computer (once)
 - [ ] Install Android Studio (it brings the SDK and a JDK). Install Node 20+.
 - [ ] `cd android-app && npm install`
