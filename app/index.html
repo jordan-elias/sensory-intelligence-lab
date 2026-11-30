@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get the app · Sensory Intelligence Lab</title>
+  <meta name="description" content="Install the Sensory Intelligence Lab on your phone. A direct download for Android, and an add-to-home-screen app for iPhone. No app store.">
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SIL">
+  <link href="/assets/css/fonts.css" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/ui.css">
+  <link rel="stylesheet" href="/assets/css/a11y.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root { --bg:#fff; --surface:#f9f9f7; --border:#e5e5e0; --text:#1a1a1a; --muted:#6b6b6b; --accent:#2a5c45; --accent-hover:#1f4635; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#161a18; --surface:#1d2321; --border:#2c3532; --text:#eceeed; --muted:#9aa5a0; --accent:#6fb592; --accent-hover:#8cc8a8; } }
+    body { margin:0; font:16px/1.65 'Inter',system-ui,sans-serif; color:var(--text); background:var(--bg); }
+    main { max-width:36rem; margin:0 auto; padding:2.5rem 1.25rem 3rem; }
+    h1 { font:600 1.7rem/1.2 'Space Grotesk',system-ui,sans-serif; margin:0 0 .6rem; }
+    h2 { font:600 1.1rem/1.3 'Space Grotesk',system-ui,sans-serif; margin:0 0 .4rem; }
+    .lede { color:var(--muted); margin:0 0 1.8rem; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1.2rem 1.25rem; margin:0 0 1rem; }
+    .card p { margin:.3rem 0 .8rem; } .card p:last-child { margin-bottom:0; }
+    .small { font-size:.85rem; color:var(--muted); }
+    ol { margin:.4rem 0 0; padding-left:1.25rem; } li { margin:.3rem 0; }
+    .back { display:inline-block; margin-bottom:1.4rem; font-size:.9rem; color:var(--muted); text-decoration:none; }
+    .back:hover { color:var(--accent); text-decoration:underline; }
+    a { color:var(--accent); text-underline-offset:3px; }
+    a.btn { text-decoration:none; }
+    #apkNote[hidden] { display:none; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="/">← Sensory Intelligence Lab</a>
+  <h1>Get the app</h1>
+  <p class="lede">Use the Lab on your phone as an app, without an app store.</p>
+
+  <section class="card" id="android">
+    <h2>Android</h2>
+    <p>Download the app file and open it. Android asks once to allow installs from your browser; say yes for this install only.</p>
+    <p><a class="btn btn--primary" id="apkBtn" href="#" download>Download for Android</a></p>
+    <p class="small" id="apkNote" hidden>The Android download is not ready yet. Please check back soon.</p>
+    <p class="small" id="apkMeta"></p>
+    <p class="small">The app stays on your phone with your own sign-in. You can remove it like any app.</p>
+  </section>
+
+  <section class="card" id="ios">
+    <h2>iPhone and iPad</h2>
+    <p>Apple does not allow downloading apps directly, so on iPhone the Lab installs from the website itself. It opens full screen with its own icon, like an app.</p>
+    <ol>
+      <li>Open this site in <strong>Safari</strong>.</li>
+      <li>Tap the <strong>Share</strong> button.</li>
+      <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+    </ol>
+    <p class="small">It needs an internet connection to sign in and sync. Sound tools work best with the screen on.</p>
+  </section>
+
+  <p class="small">Questions or something not working? Tell Jordan and include your phone model.</p>
+</main>
+<script>
+  // Show the download only if the file is really there (a missing file must not look like a download).
+  (function () {
+    var btn = document.getElementById('apkBtn'), note = document.getElementById('apkNote'), meta = document.getElementById('apkMeta');
+    function missing() { btn.hidden = true; btn.parentNode.hidden = true; note.hidden = false; }
+    var FILE = '/downloads/sil-android.apk'; btn.href = FILE;
+    fetch(FILE, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
+      var type = r.headers.get('content-type') || '', len = Number(r.headers.get('content-length'));
+      if (!r.ok || /text\/html/i.test(type)) return missing();
+      if (len) meta.textContent = 'File size about ' + (len / 1048576).toFixed(1) + ' MB.';
+    }).catch(missing);
+  })();
+</script>
+</body>
+</html>

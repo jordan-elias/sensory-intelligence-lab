@@ -875,7 +875,8 @@
     <p>Jordan Elias Music Therapy · Berlin ·
       <a href="https://jordanelias.de/" target="_blank" rel="noopener">jordanelias.de</a> ·
       <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> ·
-      <a href="/impressum/" target="_blank" rel="noopener">Impressum</a>
+      <a href="/impressum/" target="_blank" rel="noopener">Impressum</a> ·
+      <a href="/app/" class="get-app">Get the app</a>
     </p>
   </footer>
 
@@ -901,6 +902,7 @@ onAuthReady(async () => {
 
   showDashboardNudge(window._supabase, profile, document.querySelector('main .page-header'));
 
+  if (window.SIL_APP) document.querySelectorAll('.get-app').forEach(a => { a.hidden = true; if (a.previousSibling) a.previousSibling.textContent = ''; });
   if (window.SIL_APP) {
     const hero = document.getElementById('checkinHero'); hero.hidden = false;
     // In the app, until a therapist is chosen this card explains therapy; afterwards it is the booking card.
