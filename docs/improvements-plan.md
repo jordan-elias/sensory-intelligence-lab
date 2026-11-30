@@ -327,3 +327,7 @@ Update: chapters 6 (Sources, optional), 7 (Shaping and finishing) and 8 (Sharing
 - /app/ page: Android download (`/downloads/sil-android.apk`, shown only if the file exists) and iPhone steps (Add to Home Screen; Apple allows no direct IPA download). Linked from the login page (promo line and footer) and the dashboard footer; hidden inside the Android app.
 - netlify.toml: /app route and download headers for .apk. The file is not in the repo until added (see downloads/README.md); the Android build skips downloads/.
 - Test: tests/browser/t96.mjs. No deploy was triggered.
+
+## APK hosting (app-81)
+- The test APK (about 56 MB) is too big to commit comfortably, so the Android workflow now publishes it as a GitHub release; /app/ links to releases/latest/download/sil-android.apk. The downloads/ folder and the .apk header rule are removed.
+- Size: about 38 MB is audio and about 20 MB is OCR/PDF libraries (tesseract, pdf.worker). Slimming those is optional.

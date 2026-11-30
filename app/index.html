@@ -30,7 +30,6 @@
     .back:hover { color:var(--accent); text-decoration:underline; }
     a { color:var(--accent); text-underline-offset:3px; }
     a.btn { text-decoration:none; }
-    #apkNote[hidden] { display:none; }
   </style>
 </head>
 <body>
@@ -42,9 +41,8 @@
   <section class="card" id="android">
     <h2>Android</h2>
     <p>Download the app file and open it. Android asks once to allow installs from your browser; say yes for this install only.</p>
-    <p><a class="btn btn--primary" id="apkBtn" href="#" download>Download for Android</a></p>
-    <p class="small" id="apkNote" hidden>The Android download is not ready yet. Please check back soon.</p>
-    <p class="small" id="apkMeta"></p>
+    <p><a class="btn btn--primary" id="apkBtn" href="https://github.com/jordan-elias/sensory-intelligence-lab/releases/latest/download/sil-android.apk" download>Download for Android</a></p>
+    <p class="small">The file is hosted on GitHub, so GitHub sees the download request.</p>
     <p class="small">The app stays on your phone with your own sign-in. You can remove it like any app.</p>
   </section>
 
@@ -61,18 +59,5 @@
 
   <p class="small">Questions or something not working? Tell Jordan and include your phone model.</p>
 </main>
-<script>
-  // Show the download only if the file is really there (a missing file must not look like a download).
-  (function () {
-    var btn = document.getElementById('apkBtn'), note = document.getElementById('apkNote'), meta = document.getElementById('apkMeta');
-    function missing() { btn.hidden = true; btn.parentNode.hidden = true; note.hidden = false; }
-    var FILE = '/downloads/sil-android.apk'; btn.href = FILE;
-    fetch(FILE, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
-      var type = r.headers.get('content-type') || '', len = Number(r.headers.get('content-length'));
-      if (!r.ok || /text\/html/i.test(type)) return missing();
-      if (len) meta.textContent = 'File size about ' + (len / 1048576).toFixed(1) + ' MB.';
-    }).catch(missing);
-  })();
-</script>
 </body>
 </html>

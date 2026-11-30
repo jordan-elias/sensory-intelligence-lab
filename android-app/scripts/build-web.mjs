@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const API_BASE = process.env.SIL_API_BASE || 'https://lab.jordanelias.de';
-const SKIP_DIRS = new Set(['node_modules', 'tests', 'netlify', 'docs', 'scripts', 'android-app', 'downloads', '.git', '.github', 'shots']);
+const SKIP_DIRS = new Set(['node_modules', 'tests', 'netlify', 'docs', 'scripts', 'android-app', '.git', '.github', 'shots']);
 const SKIP_FILES = new Set(['sw.js', 'offline.html', 'netlify.toml', 'package.json', 'package-lock.json', 'robots.txt', 'sitemap.xml', 'llms.txt', '.gitignore']);
 const TEXT = /\.(html|js|mjs|css)$/;
 
