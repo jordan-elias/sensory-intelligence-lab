@@ -1,0 +1,50 @@
+# Builds a test APK of the Android app for quick installs on phones.
+# Manual only: Actions tab > "Android test APK" > Run workflow. It never runs by itself and never touches Netlify.
+# The APK is signed with a throw-away debug key made on the build machine, so it is for testing only
+# (not for Google Play, and it will not update over a release build). Your upload key is not used or needed.
+name: Android test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base:
+        description: "Server the app talks to"
+        default: "https://lab.jordanelias.de"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Build the web part and sync it into the Android project
+        working-directory: android-app
+        env:
+          SIL_API_BASE: ${{ inputs.api_base }}
+        run: |
+          npm ci
+          npm run sync
+      - name: Build the debug APK
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug -PversionCode=${{ github.run_number }} -PversionName=0.1.${{ github.run_number }}-test --no-daemon
+      - name: Name the file
+        run: cp android-app/android/app/build/outputs/apk/debug/app-debug.apk sil-test-${{ github.run_number }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sil-test-apk
+          path: sil-test-${{ github.run_number }}.apk
+          retention-days: 30
