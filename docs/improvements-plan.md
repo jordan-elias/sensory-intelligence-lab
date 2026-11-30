@@ -322,3 +322,8 @@ Update: chapters 6 (Sources, optional), 7 (Shaping and finishing) and 8 (Sharing
 - Eight moods; Overwhelmed dropped. Every sound is synthesised in the browser.
 - Notes are created just before they play (8 s windows) so renders and live playback stay light.
 - Tests: tests/regulation/compose.test.mjs, tests/browser/t95.mjs (offline loudness, brightness, onset measurements). Sound itself has not been checked by ear.
+
+## Get the app (app-79)
+- /app/ page: Android download (`/downloads/sil-android.apk`, shown only if the file exists) and iPhone steps (Add to Home Screen; Apple allows no direct IPA download). Linked from the login page (promo line and footer) and the dashboard footer; hidden inside the Android app.
+- netlify.toml: /app route and download headers for .apk. The file is not in the repo until added (see downloads/README.md); the Android build skips downloads/.
+- Test: tests/browser/t96.mjs. No deploy was triggered.
