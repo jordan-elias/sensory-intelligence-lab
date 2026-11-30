@@ -30,7 +30,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Accept the Android SDK licences (the SDK itself is already on the build machine)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Build the web part and sync it into the Android project
         working-directory: android-app
         env:
