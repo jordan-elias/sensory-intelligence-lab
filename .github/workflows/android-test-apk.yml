@@ -13,7 +13,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write   # to publish the APK as a GitHub release
 
 jobs:
   apk:
@@ -43,9 +43,18 @@ jobs:
         working-directory: android-app/android
         run: ./gradlew assembleDebug -PversionCode=${{ github.run_number }} -PversionName=0.1.${{ github.run_number }}-test --no-daemon
       - name: Name the file
-        run: cp android-app/android/app/build/outputs/apk/debug/app-debug.apk sil-test-${{ github.run_number }}.apk
+        run: cp android-app/android/app/build/outputs/apk/debug/app-debug.apk sil-android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: sil-test-apk
-          path: sil-test-${{ github.run_number }}.apk
+          path: sil-android.apk
           retention-days: 30
+      # The release gives a stable public link: .../releases/latest/download/sil-android.apk (used by the "Get the app" page).
+      - name: Publish as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-0.1.${{ github.run_number }}" sil-android.apk \
+            --title "Android test build 0.1.${{ github.run_number }}" \
+            --notes "Test build signed with a debug key, for trying the app on a phone. Not from an app store." \
+            --latest

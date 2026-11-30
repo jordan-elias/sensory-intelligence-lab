@@ -3,11 +3,10 @@
 Everything I could do without your phone, your keys or the Play Console is in the repository (branch `app-66-android-prep`). The cloud workspace I work in has no Android SDK and cannot reach Google's servers, so **nothing here has been built into an APK or tried on a phone yet.** Expect the first build to need small fixes.
 
 ## 0. Quick test build for phones (no Android Studio needed)
-- [ ] After this is merged: GitHub > Actions > "Android test APK" > Run workflow. About 10 minutes later the run page has an artifact "sil-test-apk" (a zip holding `sil-test-N.apk`).
-- [ ] Download it, unzip, and send the `.apk` to testers (message, email, shared drive). On Android they open it and allow "Install unknown apps" once.
-- [ ] It is signed with a throw-away debug key, so it is for testing only: not for Google Play, and a later release build must be installed after removing it. Your upload key is not involved.
-- [ ] Artifacts need a GitHub login and expire after 30 days. For a public link, put the file somewhere you choose to share it from.
-- [ ] The build has not been run yet (this workspace cannot reach Google's build servers); if the first run fails, paste the first red lines.
+- [ ] GitHub > Actions > "Android test APK" > Run workflow. About 10 minutes later it publishes a GitHub release with `sil-android.apk`.
+- [ ] The "Get the app" page (/app/) links to `https://github.com/jordan-elias/sensory-intelligence-lab/releases/latest/download/sil-android.apk`, which always points to the newest release. Nothing to upload to the repo; no deploy is needed when you make a new build.
+- [ ] On Android, open the file and allow "Install unknown apps" once. It is signed with a throw-away debug key: for testing only, not for Google Play, and remove an older build before installing a newer one.
+- [ ] The repository is public, so the release link works for anyone. The file is hosted on GitHub.
 
 ## 1. On your computer (once)
 - [ ] Install Android Studio (it brings the SDK and a JDK). Install Node 20+.

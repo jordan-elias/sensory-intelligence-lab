@@ -653,11 +653,3 @@ Content-Security-Policy = """
   [headers.values]
     Content-Type = "application/json"
     Cache-Control = "public, max-age=3600"
-
-# The Android test/release file, served as a download. Replace it by committing a new downloads/sil-android.apk.
-[[headers]]
-  for = "/downloads/*.apk"
-  [headers.values]
-    Content-Type = "application/vnd.android.package-archive"
-    Content-Disposition = "attachment; filename=\"sil-android.apk\""
-    Cache-Control = "no-cache"
