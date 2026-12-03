@@ -331,3 +331,15 @@ Update: chapters 6 (Sources, optional), 7 (Shaping and finishing) and 8 (Sharing
 ## APK hosting (app-81)
 - The test APK (about 56 MB) is too big to commit comfortably, so the Android workflow now publishes it as a GitHub release; /app/ links to releases/latest/download/sil-android.apk. The downloads/ folder and the .apk header rule are removed.
 - Size: about 38 MB is audio and about 20 MB is OCR/PDF libraries (tesseract, pdf.worker). Slimming those is optional.
+
+## Phone home order and bell panel (app-82)
+- Phone home now starts with the tools (search, jump back in, Calm, Listen, Create, You, all on the first screen at 360x740); greeting, check-in, today's path and the rest follow below. Wide screens are unchanged.
+- Bell: the notification panel is anchored to the bell, which sits left of the menu button on phones, so it ran off the left edge on all 23 pages with the header. It now shifts just far enough to stay on screen (assets/js/notifications.js).
+- Test: tests/browser/t97.mjs.
+
+## Hands-on course lessons (app-83)
+- Why: the course was mostly writing and timers. New sittings are active, with a short list of goals that tick as you do them.
+- Chop a sound (Chapter 2, "Cut a sound into pieces"): built-in sound or your own file; cut slices on the waveform, play pads, arrange 8 steps into a loop, loop plays twice. Keep the loop as a seed (audio).
+- Rhythm and melody (Chapter 5): "Rhythm first, then melody" (replaces the note-editor version; same id so progress is kept) and a new "Melody first, then rhythm". Keep notes, change only the rhythm; three rhythms on one melody. Keeps the rhythm and notes as text.
+- New: lesson-core.js (pure, tested), tools-lesson.js, tests/experiments/lesson-core.test.mjs, tests/browser/t98.mjs. Wording is draft, for Jordan to review. Sound was not checked by ear.
+- Next ideas, same pattern: sample and pitch a slice across keys; layer two loops of different lengths; build a melody from a call-and-response; tempo and swing.

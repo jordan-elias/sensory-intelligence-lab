@@ -45,7 +45,15 @@ export function renderBell(items, doc = document) {
   const panel = wrap.querySelector('.sil-bell__panel'), btn = wrap.querySelector('button');
   if (n) for (const it of items) { const a = doc.createElement('a'); a.href = it.href; a.textContent = it.text; a.dataset.notice = it.id; panel.appendChild(a); }
   else { const p = doc.createElement('p'); p.className = 'sil-bell__empty'; p.textContent = 'Nothing new.'; panel.appendChild(p); }
-  const set = open => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  // The panel hangs from the bell's right edge. On a phone the bell sits left of the menu button, so shift the panel just far enough to stay on screen.
+  const place = () => {
+    panel.style.right = '0px';
+    const vw = doc.documentElement.clientWidth, gap = 12, r = wrap.getBoundingClientRect(), w = panel.getBoundingClientRect().width;
+    const left = r.right - w, shift = left < gap ? gap - left : 0;
+    panel.style.right = (-Math.min(shift, Math.max(0, vw - gap - r.right))) + 'px';
+  };
+  const set = open => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) place(); };
+  (doc.defaultView || window).addEventListener('resize', () => { if (!panel.hidden) place(); });
   btn.addEventListener('click', e => { e.stopPropagation(); set(panel.hidden); });
   wrap.addEventListener('keydown', e => { if (e.key === 'Escape') { set(false); btn.focus(); } });
   doc.addEventListener('click', e => { if (!wrap.contains(e.target)) set(false); });
