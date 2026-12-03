@@ -2,8 +2,21 @@
 .m-only{display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:640px){
-  .m-only{display:block;margin:0 0 1.5rem}
+  .m-only{display:block;margin:0 0 1.2rem}
+  /* Home on a phone starts with the tools: no breadcrumb, a tighter search, heading and tile spacing so Calm, Listen, Create and You share the first screen. */
+  html:not(.m-group) .bc{display:none}
+  html:not(.m-group) main{padding-top:.9rem}
+  html:not(.m-group) .m-find input{padding:.5rem .85rem}
+  html:not(.m-group) .m-h{margin:.8rem 0 .05rem;font-size:.7rem}
+  html:not(.m-group) .m-grid{margin-top:.4rem;gap:.4rem}
+  html:not(.m-group) .m-grid:not(.m-grid--wide) .m-tile{min-height:70px;padding:.5rem .15rem .4rem;gap:.25rem}
+  html:not(.m-group) .m-grid:not(.m-grid--wide) .m-tile svg{width:24px;height:24px}
+  html:not(.m-group) .m-grid:not(.m-grid--wide) .m-tile__t{font-size:.65rem;line-height:1.15;letter-spacing:-.005em}
+  html:not(.m-group) .m-grid:not(.m-grid--wide) .m-tile__tag{top:0;right:0;font-size:.5rem;line-height:1.2;padding:0 .25rem;border-width:0 0 1px 1px}
+  html:not(.m-group) .m-chip{padding:.4rem .7rem;font-size:.82rem}
+  html:not(.m-group) .m-chip svg{width:18px;height:18px}
   .modules-section,#dailyPromptBlock,.prompt-block{display:none!important}
+  html:not(.m-group) .page-header{margin-top:.4rem}
   html.m-group #checkinHero,html.m-group #insightCard,html.m-group #todayPath,html.m-group .page-header{display:none!important}
   .m-find input{width:100%;box-sizing:border-box;font:1rem var(--font-body,system-ui);padding:.85rem 1rem;border:1px solid var(--border,#e5e5e0);background:var(--bg,#fff);color:var(--text,#1a1a1a);border-radius:0;-webkit-appearance:none;appearance:none}
   .m-find input:focus{outline:2px solid var(--accent,#2a5c45);outline-offset:1px}

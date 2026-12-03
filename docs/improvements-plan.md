@@ -331,3 +331,8 @@ Update: chapters 6 (Sources, optional), 7 (Shaping and finishing) and 8 (Sharing
 ## APK hosting (app-81)
 - The test APK (about 56 MB) is too big to commit comfortably, so the Android workflow now publishes it as a GitHub release; /app/ links to releases/latest/download/sil-android.apk. The downloads/ folder and the .apk header rule are removed.
 - Size: about 38 MB is audio and about 20 MB is OCR/PDF libraries (tesseract, pdf.worker). Slimming those is optional.
+
+## Phone home order and bell panel (app-82)
+- Phone home now starts with the tools (search, jump back in, Calm, Listen, Create, You, all on the first screen at 360x740); greeting, check-in, today's path and the rest follow below. Wide screens are unchanged.
+- Bell: the notification panel is anchored to the bell, which sits left of the menu button on phones, so it ran off the left edge on all 23 pages with the header. It now shifts just far enough to stay on screen (assets/js/notifications.js).
+- Test: tests/browser/t97.mjs.

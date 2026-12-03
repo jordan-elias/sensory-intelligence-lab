@@ -464,6 +464,11 @@
   ══════════════════════════════════════ -->
   <main>
 
+    <!-- Phone: search, jump back in and the icon grid (assets/js/dashboard/home-grid.js). First on the page so the four groups are on the first screen; the check-in, today's path and the rest follow below. Hidden on wide screens. -->
+    <section class="m-only" id="mobileHome" aria-label="Tools"></section>
+    <script type="module">import { mount } from '/assets/js/dashboard/home-grid.js'; window._mobileHome = mount(document.getElementById('mobileHome'));</script>
+
+
     <div class="page-header">
       <h2 id="greeting">Welcome back</h2>
   
@@ -488,9 +493,6 @@
       <span class="prompt-text" id="dailyPrompt">Loading…</span>
     </div>
 
-    <!-- Phone: search, jump back in and an icon grid (assets/js/dashboard/home-grid.js). Hidden on wide screens. -->
-    <section class="m-only" id="mobileHome" aria-label="Tools"></section>
-    <script type="module">import { mount } from '/assets/js/dashboard/home-grid.js'; window._mobileHome = mount(document.getElementById('mobileHome'));</script>
 
     <!-- ── Regulation ── -->
     <div class="modules-section">
