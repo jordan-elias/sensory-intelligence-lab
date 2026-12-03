@@ -65,7 +65,7 @@ export function assignTools(e) {
 /** The "before you begin" list: what to have ready, from what the experiment says it needs and the tools it uses. */
 export function setupChecklist(e) {
   const items = [];
-  const need = { any: 'Your instrument, your voice, or any sound source', daw: 'Your DAW or sequencer, open and ready', audio: 'A short recording, or a microphone to make one', none: 'Paper and a pen, or a notes app', file: 'A photo, PDF or text file ready to add' }[e.needs];
+  const need = { screen: 'Nothing else: the sounds are built in', any: 'Your instrument, your voice, or any sound source', daw: 'Your DAW or sequencer, open and ready', audio: 'A short recording, or a microphone to make one', none: 'Paper and a pen, or a notes app', file: 'A photo, PDF or text file ready to add' }[e.needs];
   if (need) items.push(need);
   const types = new Set((e.tools || []).map(t => t.type));
   if (['gen', 'groove', 'loops', 'clip', 'roll', 'sampler'].some(t => types.has(t))) items.push('Sound on. Headphones help');

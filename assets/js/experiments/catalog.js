@@ -30,6 +30,7 @@ export const NEEDS = {
   daw: 'DAW or sequencer',
   audio: 'A recording',
   none: 'Nothing but you',
+  screen: 'Nothing else: the sounds are built in',
   file: 'A document or photo',
 };
 

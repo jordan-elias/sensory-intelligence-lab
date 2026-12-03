@@ -14,6 +14,7 @@ import { editorTool, keysTool, recorderTool } from './tools-roll.js';
 import { marksTool, subtractTool } from './tools-marks.js';
 import { stringsTool } from './tools-strings.js';
 import { versionsTool } from './tools-versions.js';
+import { chopperTool, rhythmMelodyTool } from './tools-lesson.js';
 import { mixToMono, resample, reverse, chopShuffle, stutter, pitchedGrains, contrastLayer, normalise, encodeWav } from './audio-ops.js';
 
 export function el(tag, attrs = {}, ...kids) {
@@ -272,6 +273,8 @@ function buildOne(cfg) {
     case 'editor': return editorTool(cfg);
     case 'keys': return keysTool(cfg);
     case 'recorder': return recorderTool(cfg);
+    case 'chopper': return chopperTool(cfg);
+    case 'rhythm-melody': return rhythmMelodyTool(cfg);
     default: return el('p', {}, '');
   }
 }

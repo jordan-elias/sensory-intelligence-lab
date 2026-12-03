@@ -17,11 +17,13 @@ export function readKeepable(type, root) {
     case 'burn': { const t = text(root, '#xpHaiku p'); return t.length ? { label: 'What was left', kind: 'text', text: t.join('\n') } : null; }
     case 'cards': { const t = text(root, '.xp-card-face'); return t.length ? { label: 'My cards', kind: 'text', text: t.join('\n') } : null; }
     case 'treat': { const t = text(root, '.xp-treat li'); return t.length ? { label: 'The treatments', kind: 'text', text: t.join('\n') } : null; }
+    case 'chopper': { const c = root.__clip?.(); return c ? { label: 'My loop', kind: 'audio', clip: c } : null; }
+    case 'rhythm-melody': { const t = root.__text?.(); return t ? { label: 'My rhythm and melody', kind: 'text', text: t } : null; }
     default: return null;
   }
 }
 
-export const KEEPABLE = new Set(['gen', 'groove', 'clip', 'assign', 'wordpoem', 'blackout', 'burn', 'cards', 'treat', 'bench', 'pad', 'marks', 'subtract', 'strings', 'versions', 'editor', 'keys', 'recorder']);
+export const KEEPABLE = new Set(['gen', 'groove', 'clip', 'assign', 'wordpoem', 'blackout', 'burn', 'cards', 'treat', 'bench', 'pad', 'marks', 'subtract', 'strings', 'versions', 'editor', 'keys', 'recorder', 'chopper', 'rhythm-melody']);
 
 /** Marks a tool as having something to save. There is no button on the tool: the page offers everything once, at the end. */
 export function attachKeep(type, root) {
