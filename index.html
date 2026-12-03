@@ -229,7 +229,8 @@
   /* ── Right: auth ── */
   .auth-side{padding:3.5rem 2.5rem 3rem;
     display:flex;flex-direction:column;justify-content:center;}
-  @media(max-width:760px){.auth-side{padding:2rem 1.5rem}}
+  /* On a phone the sign-in comes first, so it is on the first screen; the intro follows below. Desktop keeps intro left, sign-in right. */
+  @media(max-width:760px){.auth-side{order:-1;padding:1.5rem 1.5rem 2rem;border-bottom:1px solid var(--border)}.intro{border-bottom:none}}
 
   .auth-title{font-family:var(--font-heading);font-size:1.05rem;font-weight:600;
     letter-spacing:-.015em;margin-bottom:1.4rem;}
@@ -421,6 +422,7 @@
   }
 
   /* ── Footer ── */
+  .is-app .get-app,.is-app .app-promo{display:none}
   .app-promo{margin-top:1.5rem;font-size:.85rem;color:var(--muted);text-align:center;}
   .app-promo a{color:var(--accent);font-weight:500;text-underline-offset:3px;}
   footer{border-top:1px solid var(--border);padding:1rem 2rem;
